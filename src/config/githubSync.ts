@@ -1,0 +1,39 @@
+/**
+ * Life-OS GitHub Automatic Synchronization Configuration
+ * 
+ * Instructions:
+ * 1. Generate a GitHub Personal Access Token (Fine-grained or Classic with `repo` scope).
+ *    Link: https://github.com/settings/tokens?type=beta
+ *    Repository Permissions: "Contents" -> Read and write.
+ * 2. Replace the example token below with your real GitHub PAT.
+ * 3. You can also update or override these credentials anytime inside the Settings modal.
+ */
+
+export interface GitHubConfig {
+  token: string;
+  owner: string;
+  repo: string;
+  branch: string;
+  autoSyncEnabled: boolean;
+  syncDebounceMs: number;
+}
+
+export const GITHUB_CONFIG: GitHubConfig = {
+  // ⬇️ REPLACE THIS EXAMPLE TOKEN WITH YOUR REAL GITHUB PERSONAL ACCESS TOKEN (PAT)
+  token: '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',
+  
+  // Your GitHub account username
+  owner: 'atharvahadke',
+  
+  // Your GitHub repository name
+  repo: 'LifeOS-atharva',
+  
+  // Target git branch (usually 'main' or 'master')
+  branch: 'main',
+  
+  // Automatically push to GitHub after making changes in Life-OS
+  autoSyncEnabled: true,
+  
+  // Wait 4 seconds after your last change before committing (batches rapid clicks)
+  syncDebounceMs: 4000,
+};
