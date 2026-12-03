@@ -1,0 +1,59 @@
+name: Build LifeOS APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build React app
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run build
+          test -f dist/index.html
+
+      - name: Package LifeOS for Android
+        run: |
+          mkdir -p "$RUNNER_TEMP/lifeos-apk"
+          cp -R dist "$RUNNER_TEMP/lifeos-apk/dist"
+          cd "$RUNNER_TEMP/lifeos-apk"
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+          npx cap init LifeOS com.atharva.lifeos --web-dir dist
+          npx cap add android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Save downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LifeOS-APK
+          path: ${{ runner.temp }}/lifeos-apk/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
