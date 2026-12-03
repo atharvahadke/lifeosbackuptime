@@ -25,9 +25,6 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build React app
         run: |
           if [ -f package-lock.json ]; then
@@ -35,21 +32,31 @@ jobs:
           else
             npm install
           fi
-          npm run build
-          test -f dist/index.html
 
-      - name: Package LifeOS for Android
+          npm run build
+
+          if [ ! -f dist/index.html ]; then
+            echo "::error::Expected dist/index.html after npm run build. Check the project's build output folder."
+            exit 1
+          fi
+
+      - name: Create Android project
         run: |
           mkdir -p "$RUNNER_TEMP/lifeos-apk"
           cp -R dist "$RUNNER_TEMP/lifeos-apk/dist"
           cd "$RUNNER_TEMP/lifeos-apk"
+
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+
           npx cap init LifeOS com.atharva.lifeos --web-dir dist
           npx cap add android
-          cd android
+
+      - name: Build debug APK
+        run: |
+          cd "$RUNNER_TEMP/lifeos-apk/android"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Save downloadable APK
         uses: actions/upload-artifact@v4
